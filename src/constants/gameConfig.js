@@ -1,0 +1,47 @@
+export const LEVELS = {
+  beginner: 10,
+  easy: 5,
+  medium: 3,
+  hard: 2,
+};
+
+export const WORDS = [
+  "hat",
+  "curous",
+  "great",
+  "analyze",
+  "think",
+  "another",
+  "about",
+  "used",
+  "basic",
+  "triumph",
+  "vigorous",
+  "thing",
+  "master",
+  "developer",
+  "definition",
+  "nutrition",
+  "laughter",
+  "siblings",
+  "horrendous",
+  "encounter",
+  "space",
+  "symptom",
+  "establishment",
+  "echo",
+  "revolver",
+  "Astonishing",
+  "Because",
+  "through",
+  "against",
+  "again",
+];
+
+export const COLORS = {
+  primary: "#5165d4",
+  secondary: "#333",
+  success: "#10b981",
+  warning: "#eab308",
+  danger: "#ef4444",
+};
