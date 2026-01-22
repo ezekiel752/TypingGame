@@ -31,6 +31,10 @@ const Home = () => {
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [resetGame])
 
+    const handleReload = () => {
+        resetGame();
+    };
+
   return (
     <div className="min-h-screen bg-secondary py-8 px-4">
       <div className="w-full max-w-4xl mx-auto">
@@ -52,6 +56,14 @@ const Home = () => {
         <Instructions />
 
         <DifficultyButtons onChangeLevel={changeLevel} />
+
+        <button
+            id="reloadButton"
+            onClick={handleReload}
+            className="mt-6 w-full sm:hidden px-6 py-4 bg-primary hover:bg-blue-800 text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:scale-105 duration-200 active:scale-95"
+        >
+            Reload Game
+        </button>
       </div>
     </div>
   )
