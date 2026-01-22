@@ -8,7 +8,7 @@ const WordDisplay = ({ word, inputValue, message, onInputChange}) => {
 
   return (
     <div className="bg-white/5 rounded-2xl p-6 sm:p-8 mb-6 shadow-xl border border-white/10">
-      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center text-white mb-6 break-words">
+      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center text-white mb-6 wrap-break-word">
         {word}
       </h2>
 
