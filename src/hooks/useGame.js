@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { wordList } from "../constants/gameConfig";
 
 const levels = {
     beginner: 10,
@@ -6,39 +7,6 @@ const levels = {
     medium: 5,
     hard: 3
 }
-
-const wordList = [
-  "hat",
-  "curous",
-  "great",
-  "analyze",
-  "think",
-  "another",
-  "about",
-  "used",
-  "basic",
-  "triumph",
-  "vigorous",
-  "thing",
-  "master",
-  "developer",
-  "definition",
-  "nutrition",
-  "laughter",
-  "siblings",
-  "horrendous",
-  "encounter",
-  "space",
-  "symptom",
-  "establishment",
-  "echo",
-  "revolver",
-  "Astonishing",
-  "Because",
-  "through",
-  "against",
-  "again",
-];
 
 const useGame = () => {
     const [currentLevel, setCurrentLevel] = useState(levels.beginner);
@@ -95,6 +63,7 @@ const useGame = () => {
 
     // Handle Input Change
     const handleInputChange = (value) => {
+        if(value.length > currentWord.length) return;
         setInputValue(value);
 
         // Start the game on first input
@@ -112,6 +81,9 @@ const useGame = () => {
             setIsPlaying(true);
             setHasStarted(false);
 
+            setTimeout(() => setMessage(''), 1500);
+        }else if(value.length === currentWord.length && value !== currentWord){
+            setMessage('Wrong! Try Again.')
             setTimeout(() => setMessage(''), 1500);
         }
     };

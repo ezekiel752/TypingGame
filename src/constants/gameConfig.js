@@ -5,9 +5,9 @@ export const LEVELS = {
   hard: 2,
 };
 
-export const WORDS = [
+export const wordList = [
   "hat",
-  "curous",
+  "curious",
   "great",
   "analyze",
   "think",
@@ -36,6 +36,36 @@ export const WORDS = [
   "through",
   "against",
   "again",
+  "strategy",
+  "creative",
+  "focus",
+  "challenge",
+  "improve",
+  "discover",
+  "process",
+  "solution",
+  "balance",
+  "concept",
+  "progress",
+  "generate",
+  "effective",
+  "efficient",
+  "structure",
+  "quality",
+  "experience",
+  "opportunity",
+  "performance",
+  "knowledge",
+  "framework",
+  "insight",
+  "innovation",
+  "purpose",
+  "clarity",
+  "perspective",
+  "discipline",
+  "adaptation",
+  "consistency",
+  "growth",
 ];
 
 export const COLORS = {
