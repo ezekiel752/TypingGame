@@ -6,15 +6,17 @@ const Instructions = () => {
       </h4>
       <div className="space-y-3 text-gray-300">
         <p className="text-sm sm:text-base leading-relaxed">
-          Type each word in the given amount of seconds to score. To play again,
-          just type the current word. Your score will reset.
+          Click <span className="text-green-400">Start</span> to begin. Type
+          each word within the time limit to score points.
         </p>
         <p className="text-sm sm:text-base leading-relaxed">
-          You can also refresh the page by clicking on your TAB button
+          When time runs out, click{" "}
+          <span className="text-green-400">Reload Game</span> to play again. You
+          can change difficulty levels anytime.
         </p>
       </div>
     </div>
   );
-}
+};
 
-export default Instructions
+export default Instructions;

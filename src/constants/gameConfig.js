@@ -1,8 +1,8 @@
 export const LEVELS = {
   beginner: 10,
-  easy: 5,
-  medium: 3,
-  hard: 2,
+  easy: 7,
+  medium: 5,
+  hard: 3,
 };
 
 export const wordList = [

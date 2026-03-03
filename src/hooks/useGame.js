@@ -1,119 +1,159 @@
-import { useCallback, useEffect, useState } from "react";
-import { wordList } from "../constants/gameConfig";
-
-const levels = {
-    beginner: 10,
-    easy: 7,
-    medium: 5,
-    hard: 3
-}
+import { useCallback, useEffect, useState, useRef } from "react";
+import { wordList, LEVELS } from "../constants/gameConfig";
 
 const useGame = () => {
-    const [currentLevel, setCurrentLevel] = useState(levels.beginner);
-    const [timeLeft, setTimeLeft] = useState(levels.beginner);
-    const [score, setScore] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [hasStarted, setHasStarted] = useState(false);
-    const [currentWord, setCurrentWord] = useState("");
-    const [message, setMessage] = useState("");
-    const [inputValue, setInputValue] = useState("");
+  const [currentLevel, setCurrentLevel] = useState(LEVELS.beginner);
+  const [timeLeft, setTimeLeft] = useState(LEVELS.beginner);
+  const [score, setScore] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isActive, setIsActive] = useState(false);
+  const [currentWord, setCurrentWord] = useState("");
+  const [message, setMessage] = useState("");
+  const [inputValue, setInputValue] = useState("");
 
-    // Get Random Word
-    const getRandomWord = useCallback(() => {
-    const randomIndex = Math.floor(Math.random() * wordList.length);
-    return wordList[randomIndex];
-    }, []);
+  const inputRef = useRef(null);
+  const previousWordRef = useRef("");
+  const messageTimeoutRef = useRef(null);
 
-    // Show New Word
-    const showNewWord = useCallback(() => {
-        setCurrentWord(getRandomWord());
-    }, [getRandomWord]);
+  // Get Random Word (avoiding consecutive repeats)
+  const getRandomWord = useCallback(() => {
+    let randomIndex;
+    let randomWord;
 
-    // Initialize Game
-    useEffect(() => {
-        showNewWord();
-        setIsPlaying(false);
-        setHasStarted(false);
-    }, [showNewWord]);
+    // Keep generating until we get a different word than the previous one
+    do {
+      randomIndex = Math.floor(Math.random() * wordList.length);
+      randomWord = wordList[randomIndex];
+    } while (randomWord === previousWordRef.current && wordList.length > 1);
 
-    // Countdown Timer
-    useEffect(() => {
-        if (!isPlaying) return;
-        
-        const timer = setInterval(() => {
-            setTimeLeft((prevTime) => {
-                if (prevTime <= 1) {
-                    setIsPlaying(false);
-                    return 0;
-                }
-                return prevTime - 1;
-            });
-        }, 1000);
+    previousWordRef.current = randomWord;
+    return randomWord;
+  }, []);
 
-        return () => clearInterval(timer);
-    }, [isPlaying]);
+  // Show New Word
+  const showNewWord = useCallback(() => {
+    setCurrentWord(getRandomWord());
+  }, [getRandomWord]);
 
-    // Check game over
-    useEffect(() => {
-        if (!isPlaying && timeLeft === 0 && score >= 0) {
-            setMessage("Game Over!!!");
-            setScore(-1);
+  // Initialize Game
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    showNewWord();
+    setIsPlaying(false);
+    setHasStarted(false);
+  }, [showNewWord]);
+
+  // Auto-focus input when game becomes active
+  useEffect(() => {
+    if (isActive && inputRef.current) {
+      // Delay ensures the input is rendered, enabled, and DOM is updated before focusing
+      const timeoutId = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [isActive]);
+
+  // Countdown Timer
+  useEffect(() => {
+    if (!isPlaying || !isActive) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prevTime) => {
+        if (prevTime <= 1) {
+          setIsPlaying(false);
+          return 0;
         }
-    }, [isPlaying, timeLeft, score]);
+        return prevTime - 1;
+      });
+    }, 1000);
 
-    // Handle Input Change
-    const handleInputChange = (value) => {
-        if(value.length > currentWord.length) return;
-        setInputValue(value);
+    return () => clearInterval(timer);
+  }, [isPlaying, isActive]);
 
-        // Start the game on first input
-        if (!hasStarted && value.length > 0) {
-            setIsPlaying(true);
-            setHasStarted(true);
-        }
+  // Check game over
+  useEffect(() => {
+    if (!isPlaying && timeLeft === 0 && score >= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMessage("Game Over!!!");
+      setScore(-1);
+    }
+  }, [isPlaying, timeLeft, score]);
 
-        if (value === currentWord) {
-            setMessage("Correct!!!");
-            setScore((prevScore) => Math.max(0, prevScore + 1));
-            setTimeLeft(currentLevel + 1);
-            showNewWord();
-            setInputValue("");
-            setIsPlaying(true);
-            setHasStarted(false);
+  // Handle Input Change
+  const handleInputChange = (value) => {
+    if (!isActive) return;
 
-            setTimeout(() => setMessage(''), 1500);
-        }else if(value.length === currentWord.length && value !== currentWord){
-            setMessage('Wrong! Try Again.')
-            setTimeout(() => setMessage(''), 1500);
-        }
-    };
+    if (value.length > currentWord.length) return;
+    setInputValue(value);
 
+    // Start the game on first input
+    if (!hasStarted && value.length > 0) {
+      setIsPlaying(true);
+      setHasStarted(true);
+    }
 
-    // Change Level
-    const changeLevel = (level) => {
-        const newLevel = levels[level];
-        setCurrentLevel(newLevel);
-        setTimeLeft(newLevel);
-        setScore(0);
-        setInputValue("");
-        setMessage(`Difficulty set to ${level.toUpperCase()}! Start typing to begin.`);
-        setIsPlaying(false);
-        setHasStarted(false);
-        showNewWord();
+    if (value === currentWord) {
+      setMessage("Correct!!!");
+      setScore((prevScore) => Math.max(0, prevScore + 1));
+      setTimeLeft(currentLevel + 1);
+      showNewWord();
+      setInputValue("");
+      setIsPlaying(true);
+      setHasStarted(false);
 
-        setTimeout(() => setMessage(''), 2000);
-    };
+      if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+      messageTimeoutRef.current = setTimeout(() => setMessage(""), 1500);
+    } else if (value.length === currentWord.length && value !== currentWord) {
+      setMessage("Wrong! Try Again.");
+      if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+      messageTimeoutRef.current = setTimeout(() => setMessage(""), 1500);
+    }
+  };
 
-    // Reset game
-    const resetGame = () => {
-        setScore(0);
-        setTimeLeft(currentLevel);
-        setInputValue("");
-        setMessage("");
-        setIsPlaying(true);
-        setHasStarted(false);
-        showNewWord();
-    };
+  // Activate the game
+  const startGame = () => {
+    if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+    setIsActive(true);
+    setHasStarted(false);
+    setIsPlaying(false);
+    setTimeLeft(currentLevel);
+    setInputValue("");
+    setMessage("Game Started! Type the word.");
+    showNewWord();
+    messageTimeoutRef.current = setTimeout(() => setMessage(""), 1500);
+  };
+
+  // Change Level
+  const changeLevel = (level) => {
+    if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+    const newLevel = LEVELS[level];
+    setCurrentLevel(newLevel);
+    setTimeLeft(newLevel);
+    setScore(0);
+    setInputValue("");
+    setMessage(`Difficulty set to ${level.toUpperCase()}!`);
+    setIsActive(false);
+    setIsPlaying(false);
+    setHasStarted(false);
+    showNewWord();
+
+    messageTimeoutRef.current = setTimeout(() => setMessage(""), 2000);
+  };
+
+  // Reset game
+  const resetGame = () => {
+    if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+    setScore(0);
+    setTimeLeft(currentLevel);
+    setInputValue("");
+    setMessage("");
+    setIsPlaying(true);
+    setHasStarted(false);
+    setIsActive(false);
+    showNewWord();
+  };
 
   return {
     currentLevel,
@@ -126,7 +166,10 @@ const useGame = () => {
     handleInputChange,
     changeLevel,
     resetGame,
-  }
-}
+    startGame,
+    isActive,
+    inputRef,
+  };
+};
 
-export default useGame
+export default useGame;
